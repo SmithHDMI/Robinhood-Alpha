@@ -1,0 +1,18 @@
+{
+  "last_updated_utc": "2026-12-18 03:47:49 UTC",
+  "source_mode": "LIVE_FEED",
+  "crypto_prices": {
+    "BTC": {
+      "usd": 44637,
+      "change_24h": -0.87
+    },
+    "SOL": {
+      "usd": 55.49,
+      "change_24h": 0.1
+    },
+    "DOGE": {
+      "usd": 0.04576936,
+      "change_24h": 2.03
+    }
+  }
+}
