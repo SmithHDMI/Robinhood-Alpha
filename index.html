@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Robinhood Alpha — Omnitrix × Phantom Terminal</title>
+  <style>
+    :root {
+      --bg: #060908;
+      --panel: #0c1411;
+      --border: #1c2d26;
+      --green: #00ff66;
+      --cyan: #00e5ff;
+      --amber: #ffb020;
+      --red: #ff3b5c;
+      --text: #e6fff2;
+      --muted: #7ea393;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 20% 10%, rgba(0,255,102,0.08), transparent 40%),
+        radial-gradient(circle at 80% 90%, rgba(0,229,255,0.08), transparent 40%),
+        linear-gradient(rgba(0,255,102,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,102,0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+      color: var(--text);
+      padding: 12px;
+      padding-bottom: 48px;
+      min-height: 100vh;
+    }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 14px; margin-bottom: 12px;
+      box-shadow: 0 0 18px rgba(0,255,102,0.07);
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; letter-spacing: 0.5px; font-size: 15px; }
+    .dot { width
