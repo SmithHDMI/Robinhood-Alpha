@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Robinhood Alpha — Omnitrix × Phantom Terminal</title>
+  <style>
+    :root {
+      --bg: #060908;
+      --panel: #0c1411;
+      --border: #1c2d26;
+      --green: #00ff66;
+      --cyan: #00e5ff;
+      --amber: #ffb020;
+      --red: #ff3b5c;
+      --text: #e6fff2;
+      --muted: #7ea393;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 20% 10%, rgba(0,255,102,0.08), transparent 40%),
+        radial-gradient(circle at 80% 90%, rgba(0,229,255,0.08), transparent 40%),
+        linear-gradient(rgba(0,255,102,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,102,0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+      color: var(--text);
+      padding: 12px;
+      padding-bottom: 48px;
+      min-height: 100vh;
+    }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 14px; margin-bottom: 12px;
+      box-shadow: 0 0 18px rgba(0,255,102,0.07);
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; letter-spacing: 0.5px; font-size: 15px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+    .dot.live { background: var(--cyan); box-shadow: 0 0 12px var(--cyan); animation: pulse 1.6s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .status-meta { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 2px; }
+    .btn {
+      background: rgba(0,255,102,0.12); color: var(--green); border: 1px solid var(--green);
+      border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-cyan { background: rgba(0,229,255,0.12); color: var(--cyan); border-color: var(--cyan); }
+    .tabs {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      white-space: nowrap; padding: 8px 13px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      background: var(--panel); border: 1px solid var(--border); color: var(--muted); cursor: pointer;
+    }
+    .tab.active {
+      color: var(--bg); background: linear-gradient(135deg, var(--green), var(--cyan));
+      border-color: transparent; box-shadow: 0 0 12px rgba(0,255,102,0.25);
+    }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; margin-bottom: 12px;
+    }
+    .card h3 { font-size: 13px; color: var(--cyan); margin-bottom: 10px; letter-spacing: 0.4px; text-transform: uppercase; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .kpi {
+      background: rgba(0,0,0,0.35); border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+    }
+    .kpi .sym { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .kpi .val { font-size: 17px; font-weight: 800; margin: 3px 0; font-variant-numeric: tabular-nums; }
+    .kpi .chg { font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+    .badge {
+      display: inline-block; padding: 2px 7px; border-radius: 99px; font-size: 10px; font-weight: 800;
+      border: 1px solid currentColor; white-space: nowrap;
+    }
+    .b-green { color: var(--green); background: rgba(0,255,102,0.08); }
+    .b-cyan { color: var(--cyan); background: rgba(0,229,255,0.08); }
+    .b-amber { color: var(--amber); background: rgba(255,176,32,0.08); }
+    .row-check { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+    .row-check:last-child { border-bottom: none; }
+    .row-check input { width: 18px; height: 18px; accent-color: var(--green); }
+    .hidden { display: none; }
+    .input-box {
+      width: 110px; background: #060908; border: 1px solid var(--border); color: var(--text);
+      padding: 6px 8px; border-radius: 6px; font-weight: 700; font-variant-numeric: tabular-nums;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <div class="brand"><span id="statusDot" class="dot"></span>ROBINHOOD ALPHA</div>
+      <div id="syncMeta" class="status-meta">Baseline Snapshot • Ready to Sync data.json</div>
+    </div>
+    <button class="btn btn-cyan" onclick="syncLiveData()">Sync Live Snapshot</button>
+  </div>
+
+  <div class="grid-3" id="cryptoGrid">
+    <div class="kpi"><div class="sym">BTC (LIVE HOOK)</div><div class="val" id="btcPrice">--</div><div class="chg" id="btcChg">Waiting for sync</div></div>
+    <div class="kpi"><div class="sym">SOL (LIVE HOOK)</div><div class="val" id="solPrice">--</div><div class="chg" id="solChg">Waiting for sync</div></div>
+    <div class="kpi"><div class="sym">DOGE (LIVE HOOK)</div><div class="val" id="dogePrice">--</div><div class="chg" id="dogeChg">Waiting for sync</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('overview', this)">1. Overview</button>
+    <button class="tab" onclick="showTab('insiders', this)">2. Insiders</button>
+    <button class="tab" onclick="showTab('reddit', this)">3. Reddit</button>
+    <button class="tab" onclick="showTab('movers', this)">4. Fast Movers</button>
+    <button class="tab" onclick="showTab('advisor', this)">5. Advisor Playbook</button>
+  </div>
+
+  <div id="tab-overview" class="card">
+    <h3>Multi-Source Consensus Matrix</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Ticker</th><th>Type</th><th>Webull</th><th>Reddit</th><th>Insiders</th><th>Gate</th></tr></thead>
+        <tbody>
+          <tr><td><b>NVDA</b></td><td>STOCK</td><td><span class="badge b-green">BULLISH</span></td><td>86/100</td><td>PTR Buy</td><td><span class="badge b-green">PASS</span></td></tr>
+          <tr><td><b>MSFT</b></td><td>STOCK</td><td><span class="badge b-cyan">CORE</span></td><td>74/100</td><td>Form 4 Buy</td><td><span class="badge b-green">PASS</span></td></tr>
+          <tr><td><b>BTC</b></td><td>CRYPTO</td><td><span class="badge b-green">ACCUM</span></td><td>82/100</td><td>ETF Flow</td><td><span class="badge b-green">PASS</span></td></tr>
+          <tr><td><b>SOL</b></td><td>CRYPTO</td><td><span class="badge b-cyan">BREAKOUT</span></td><td>79/100</td><td>DEX Vol</td><td><span class="badge b-green">PASS</span></td></tr>
+          <tr><td><b>PLTR</b></td><td>STOCK</td><td><span class="badge b-amber">MIXED</span></td><td>71/100</td><td>10b5-1 Sell</td><td><span class="badge b-green">PASS</span></td></tr>
+          <tr><td><b>DOGE</b></td><td>CRYPTO</td><td><span class="badge b-amber">HIGH VOL</span></td><td>68/100</td><td>Retail</td><td><span class="badge b-amber">CAP 5%</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="tab-insiders" class="card hidden">
+    <h3>Congressional PTR & SEC Form 4</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Ticker</th><th>Filer</th><th>Action</th><th>Size</th><th>Lag</th></tr></thead>
+        <tbody>
+          <tr><td><b>NVDA</b></td><td>Congress PTR</td><td><span class="badge b-green">CALL / BUY</span></td><td>$500k-$1M</td><td>18d</td></tr>
+          <tr><td><b>MSFT</b></td><td>EVP Form 4</td><td><span class="badge b-green">OPEN BUY</span></td><td>$1.2M</td><td>2d</td></tr>
+          <tr><td><b>PLTR</b></td><td>Officer 10b5-1</td><td><span class="badge b-amber">SCHED SELL</span></td><td>$4.5M</td><td>3d</td></tr>
+          <tr><td><b>CEG</b></td><td>Congress PTR</td><td><span class="badge b-green">BUY</span></td><td>$100k-$250k</td><td>24d</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="tab-reddit" class="card hidden">
+    <h3>Deep Retail Sentiment (Reddit)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Ticker</th><th>Subreddit</th><th>Score</th><th>WoW</th></tr></thead>
+        <tbody>
+          <tr><td><b>NVDA</b></td><td>r/wallstreetbets</td><td>86 / 100</td><td class="pos">+142%</td></tr>
+          <tr><td><b>BTC</b></td><td>r/CryptoCurrency</td><td>82 / 100</td><td class="pos">+98%</td></tr>
+          <tr><td><b>SOL</b></td><td>r/solana</td><td>79 / 100</td><td class="pos">+175%</td></tr>
+          <tr><td><b>PLTR</b></td><td>r/wallstreetbets</td><td>71 / 100</td><td class="pos">+210%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="tab-movers" class="card hidden">
+    <h3>Fast Movers & Catalysts</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Ticker</th><th>RVOL</th><th>Setup</th><th>Risk</th></tr></thead>
+        <tbody>
+          <tr><td><b>SOL</b></td><td>2.8x</td><td>Ascending Triangle</td><td><span class="badge b-amber">MED-HIGH</span></td></tr>
+          <tr><td><b>PLTR</b></td><td>2.4x</td><td>High-Tight Flag</td><td><span class="badge b-amber">HIGH</span></td></tr>
+          <tr><td><b>BTC</b></td><td>1.9x</td><td>Support Reclaim</td><td><span class="badge b-cyan">MED</span></td></tr>
+          <tr><td><b>NVDA</b></td><td>1.7x</td><td>Range Expansion</td><td><span class="badge b-cyan">MED</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="tab-advisor" class="card hidden">
+    <h3>Advisor Playbook & Checklist</h3>
+    <div class="controls">
+      <label>Capital: $</label>
+      <input id="capitalInput" class="input-box" type="number" value="5000" min="100" step="100" oninput="renderAdvisor()" />
+      <select id="profileSelect" class="input-box" onchange="renderAdvisor()">
+        <option value="balanced" selected>Balanced</option>
+        <option value="conservative">Conservative</option>
+        <option value="aggressive">Aggressive</option>
+      </select>
+    </div>
+    <div id="advisorSummary" class="status-meta" style="margin-bottom:10px;"></div>
+    <div id="advisorList"></div>
+  </div>
+
+  <script>
+    const PLAYBOOKS = {
+      conservative: { core: 80, asym: 20, moves: [
+        { id: "msft", label: "MSFT / S&P Core Anchor", pct: 55, note: "Core downside anchor" },
+        { id: "btc", label: "BTC Core Crypto", pct: 25, note: "High-liquidity crypto core" },
+        { id: "nvda", label: "NVDA Momentum Sleeve", pct: 15, note: "Institutional + PTR buy" },
+        { id: "sol", label: "SOL Asymmetric Cap", pct: 5, note: "Strictly capped breakout" }
+      ]},
+      balanced: { core: 70, asym: 30, moves: [
+        { id: "msft", label: "MSFT / S&P Core Anchor", pct: 45, note: "Core downside anchor" },
+        { id: "btc", label: "BTC Core Crypto", pct: 25, note: "High-liquidity crypto core" },
+        { id: "nvda", label: "NVDA / PLTR Growth", pct: 18, note: "Earnings + sentiment" },
+        { id: "sol", label: "SOL / Speculative Cap", pct: 12, note: "Capped asymmetric sleeve" }
+      ]},
+      aggressive: { core: 55, asym: 45, moves: [
+        { id: "msft", label: "MSFT Core Anchor", pct: 30, note: "Stability sleeve" },
+        { id: "btc", label: "BTC Core Crypto", pct: 25, note: "Crypto liquidity base" },
+        { id: "nvda", label: "NVDA / PLTR High-Beta", pct: 25, note: "Momentum focus" },
+        { id: "sol", label: "SOL / DOGE Fast Movers", pct: 20, note: "High-volatility sleeve" }
+      ]}
+    };
+    const checked = {};
+
+    function showTab(name, btn) {
+      document.querySelectorAll("[id^='tab-']").forEach(el => el.classList.add("hidden"));
+      document.getElementById("tab-" + name).classList.remove("hidden");
+      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function fmtUsd(n) {
+      if (typeof n !== "number") return "--";
+      return "$" + n.toLocaleString("en-US", { maximumFractionDigits: n < 1 ? 4 : 2 });
+    }
+
+    function applyCrypto(sym, data) {
+      const p = document.getElementById(sym.toLowerCase() + "Price");
+      const c = document.getElementById(sym.toLowerCase() + "Chg");
+      if (!data) return;
+      p.textContent = fmtUsd(data.usd);
+      const chg = Number(data.change_24h || 0);
+      c.textContent = (chg >= 0 ? "+" : "") + chg.toFixed(2) + "% (24h)";
+      c.className = "chg " + (chg >= 0 ? "pos" : "neg");
+    }
+
+    async function syncLiveData() {
+      const meta = document.getElementById("syncMeta");
+      const dot = document.getElementById("statusDot");
+      meta.textContent = "Fetching ./data.json ...";
+      try {
+        const res = await fetch("./data.json?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("data.json not found yet");
+        const json = await res.json();
+        if (json.crypto_prices) {
+          applyCrypto("BTC", json.crypto_prices.BTC);
+          applyCrypto("SOL", json.crypto_prices.SOL);
+          applyCrypto("DOGE", json.crypto_prices.DOGE);
+        }
+        dot.classList.add("live");
+        meta.textContent = "LIVE • Updated " + (json.last_updated_utc || "just now");
+      } catch (err) {
+        meta.textContent = "Run GitHub Action once to generate data.json";
+      }
+    }
+
+    function renderAdvisor() {
+      const cap = Math.max(0, Number(document.getElementById("capitalInput").value) || 0);
+      const prof = PLAYBOOKS[document.getElementById("profileSelect").value];
+      let deployed = 0;
+      const list = document.getElementById("advisorList");
+      list.innerHTML = "";
+      prof.moves.forEach(m => {
+        const amt = Math.round(cap * (m.pct / 100));
+        if (checked[m.id]) deployed += amt;
+        const row = document.createElement("div");
+        row.className = "row-check";
+        row.innerHTML = `
+          <div>
+            <div style="font-size:13px;font-weight:700;">${m.label} (${m.pct}%)</div>
+            <div class="status-meta">${m.note} • Target: <b>$${amt.toLocaleString()}</b></div>
+          </div>
+          <input type="checkbox" ${checked[m.id] ? "checked" : ""} onchange="checked['${m.id}']=this.checked;renderAdvisor();" />
+        `;
+        list.appendChild(row);
+      });
+      const rem = Math.max(0, cap - deployed);
+      document.getElementById("advisorSummary").textContent =
+        `Split: ${prof.core}% Core / ${prof.asym}% Asym • Remaining to deploy: $${rem.toLocaleString()}`;
+    }
+
+    renderAdvisor();
+    syncLiveData();
+  </script>
+</body>
+</html>
